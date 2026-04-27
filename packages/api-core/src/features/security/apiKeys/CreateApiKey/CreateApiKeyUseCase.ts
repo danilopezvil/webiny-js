@@ -49,7 +49,8 @@ class CreateApiKeyUseCaseImpl implements CreateApiKeyUseCaseAbstraction.Interfac
                 id: identity.id,
                 displayName: identity.displayName,
                 type: identity.type
-            }
+            },
+            expiresAt: data.expiresAt ?? null
         };
 
         await this.eventPublisher.publish(

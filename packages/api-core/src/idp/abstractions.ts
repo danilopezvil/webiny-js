@@ -53,6 +53,22 @@ export namespace JwtIdentityProvider {
 export interface IOidcIdentityProvider {
     issuer: string;
     clientId: string;
+    /**
+     * Optional explicit audience(s) to validate against the token's `aud` claim. When omitted,
+     * `clientId` is used as the audience. Some providers (e.g. Entra ID) issue tokens whose
+     * audience is an App ID URI distinct from the client ID, so this can be set explicitly.
+     */
+    audience?: string | string[];
+    /**
+     * Optional list of accepted issuers. When set, takes precedence over `issuer` for validation.
+     * Useful for multi-tenant scenarios where several issuer URLs are valid (e.g. one per tenant).
+     */
+    allowedIssuers?: string[];
+    /**
+     * Optional max accepted token lifetime in seconds. Tokens whose `exp - iat` exceeds this are
+     * rejected, regardless of what the IdP issued. Used to enforce compliance policies.
+     */
+    maxLifetimeSeconds?: number;
     isApplicable(token: IJwtPayload): boolean;
     getIdentity(jwt: IJwtPayload): Promise<IProviderIdentityData>;
     verifyToken?(token: string): Promise<IJwtPayload | undefined>;

@@ -1,6 +1,7 @@
 import { ContextPlugin } from "@webiny/api";
 import type { ApiCoreContext } from "~/types/core.js";
 import { ApiKeysRepository } from "~/features/security/apiKeys/shared/abstractions.js";
+import { isApiKeyExpired } from "~/features/security/apiKeys/shared/isApiKeyExpired.js";
 
 export interface Config {
     identityType?: string;
@@ -21,6 +22,13 @@ export default ({ identityType }: Config) => {
             }
 
             const apiKey = result.value;
+
+            // Reject expired keys. The expiration check happens here (not in the repository) so
+            // that lookup-by-token still surfaces the key for admin operations like list/revoke,
+            // while authentication paths get the rejection.
+            if (isApiKeyExpired(apiKey)) {
+                return null;
+            }
 
             return {
                 id: apiKey.id,

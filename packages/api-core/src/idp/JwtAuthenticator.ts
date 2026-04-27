@@ -2,6 +2,8 @@ import jwt from "jsonwebtoken";
 import { Authenticator } from "~/features/security/authentication/Authenticator/abstractions.js";
 import { IdentityProvider, JwtIdentityProvider } from "./abstractions.js";
 import { isJwt } from "~/features/security/utils/isJwt.js";
+import { validateTimeClaims } from "./validateTimeClaims.js";
+import { JwtRejectedError } from "./errors.js";
 import type { IdentityData } from "~/features/security/IdentityContext/Identity.js";
 
 class JwtAuthenticatorImpl implements Authenticator.Interface {
@@ -22,7 +24,19 @@ class JwtAuthenticatorImpl implements Authenticator.Interface {
             return null;
         }
 
-        // TODO: validate expiration claim and exit early if expired
+        // Pre-flight time-claims validation. We reject expired/not-yet-valid tokens before
+        // running any provider-specific verification — this prevents the system from accepting
+        // a token whose signature happens to be valid but whose lifetime has passed.
+        // The provider will re-validate `exp`/`nbf` during signature verification with a
+        // matching clock tolerance, so this acts as defence-in-depth.
+        try {
+            validateTimeClaims(decoded.payload);
+        } catch (error) {
+            if (error instanceof JwtRejectedError) {
+                return null;
+            }
+            throw error;
+        }
 
         for (const provider of this.providers) {
             // Check if provider is applicable

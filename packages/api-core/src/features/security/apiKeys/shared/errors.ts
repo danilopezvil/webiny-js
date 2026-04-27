@@ -49,3 +49,13 @@ export class ApiKeyValidationError extends BaseError<ApiKeyValidationErrorData> 
         });
     }
 }
+
+export class ApiKeyExpiredError extends BaseError {
+    override readonly code = "ApiKey/Expired" as const;
+
+    constructor() {
+        super({
+            message: "API key has expired."
+        });
+    }
+}

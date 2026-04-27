@@ -1,2 +1,10 @@
 export { IdentityProvider, OidcIdentityProvider, JwtIdentityProvider } from "./abstractions.js";
 export type { IdentityData } from "./types.js";
+export { JwtRejectedError } from "./errors.js";
+export type { JwtRejectionReason } from "./errors.js";
+export { validateTimeClaims } from "./validateTimeClaims.js";
+export type { TimeClaimsOptions } from "./validateTimeClaims.js";
+export { JtiReplayCache, InMemoryJtiReplayCache } from "./JtiReplayCache.js";
+export { RevocationCheck } from "./RevocationCheck.js";
+export { hasAuthMethod, requireAuthMethods } from "./requireAuthMethods.js";
+export type { AuthMethodReference } from "./requireAuthMethods.js";

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const expiresAtSchema = z.string().datetime({ offset: true }).nullable().optional();
+
 export const createApiKeyInputSchema = z.object({
     name: z.string().min(1),
     slug: z.string().min(1),
@@ -7,7 +9,8 @@ export const createApiKeyInputSchema = z.object({
     permissions: z
         .array(z.looseObject({ name: z.string() }))
         .optional()
-        .default([])
+        .default([]),
+    expiresAt: expiresAtSchema
 });
 
 export const updateApiKeyInputSchema = z.object({
@@ -16,7 +19,8 @@ export const updateApiKeyInputSchema = z.object({
     permissions: z
         .array(z.looseObject({ name: z.string() }))
         .optional()
-        .default([])
+        .default([]),
+    expiresAt: expiresAtSchema
 });
 
 export const listApiKeysInputSchema = z.object({
